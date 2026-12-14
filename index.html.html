@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алло, ДругИИ? — телепрограмма</title>
+<style>
+:root{--amber:#ffcf6b;--green:#9dffb0;--red:#ff7b6b;--bg:#1b130d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:14px;
+background:radial-gradient(circle at 30% 20%,#6b4a2f,#2a1a10 70%);font-family:"Courier New",monospace;color:var(--amber)}
+.tv{width:min(800px,100%);background:linear-gradient(145deg,#6a4426,#4a2f1b);border-radius:28px;padding:20px;box-shadow:0 20px 50px #000a,inset 0 0 0 4px #2d1b0e}
+.screen{position:relative;background:var(--bg);border-radius:40px/32px;padding:26px 28px;min-height:520px;overflow:hidden;box-shadow:inset 0 0 70px #000,0 0 0 6px #1a0f08;animation:fl 4s infinite}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 2px 3px)}
+@keyframes fl{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06)}52%{filter:brightness(.96)}}
+h1{margin:0 0 4px;font-size:clamp(24px,5vw,38px);letter-spacing:2px;text-shadow:0 0 8px #ffcf6b88}
+h2{font-size:clamp(17px,3.4vw,22px);line-height:1.35;margin:10px 0 14px}
+p{line-height:1.55}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--amber);border-radius:10px;margin-bottom:8px}
+.btn{padding:12px 20px;background:var(--amber);color:#2a1a10;border:0;border-radius:6px;font:inherit;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #a07a2a;margin:8px 8px 0 0}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a07a2a}
+.btn.alt{background:#2a1d12;color:var(--amber);border:2px solid var(--amber);box-shadow:none}
+.opt{display:block;width:100%;text-align:left;margin:9px 0;padding:12px 14px;background:#2a1d12;color:var(--amber);border:2px solid #7a5530;border-radius:8px;font:inherit;font-size:16px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--amber);background:#3b2916}
+.opt.ok{border-color:var(--green);color:var(--green);background:#12281a}
+.opt.bad{border-color:var(--red);color:var(--red);background:#2a1512}
+.note{margin-top:12px;padding:12px 14px;border-left:4px solid var(--amber);background:#2a1d1288;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.tile{border:2px solid #7a5530;border-radius:10px;padding:14px;background:#2a1d12;cursor:pointer;position:relative}
+.tile:hover{border-color:var(--amber)}
+.tile .n{font-size:12px;opacity:.7}.tile h3{margin:4px 0;font-size:18px}.tile small{opacity:.8;line-height:1.4;display:block}
+.tile.done{border-color:var(--green)}.tile.done::after{content:"✓ МАРКА";position:absolute;right:10px;top:10px;color:var(--green);font-size:12px}
+.bar{height:8px;background:#3a2a1a;border-radius:4px;margin:8px 0 12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.pair{display:flex;gap:10px;align-items:stretch;margin:12px 0}
+.card{flex:1;text-align:center;border:2px solid #7a5530;border-radius:10px;padding:14px 8px;background:#2a1d12;transition:opacity .15s}
+.card .e{font-size:44px}.card div{font-size:14px;margin-top:4px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#7a5530,#2a6a3a);border:2px solid #7a5530;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(#ffe7a8,#c8902f);border:3px solid #2a1a10;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#e8b44a;border:3px solid #2a1a10}
+.ends{display:flex;justify-content:space-between;font-size:11px;opacity:.7;margin-top:4px}
+.lab{display:flex;justify-content:space-between;margin-top:14px}.lab b{color:var(--green)}
+textarea{width:100%;min-height:100px;background:#2a1d12;color:var(--amber);border:2px solid #7a5530;border-radius:8px;font:inherit;font-size:16px;padding:10px}
+.sent{display:inline;cursor:pointer;padding:2px 3px;border-radius:4px}.sent:hover{background:#3b2916}
+.sent.ok{background:#12281a;color:var(--green)}.sent.bad{background:#2a1512;color:var(--red)}
+.chatbox{border:2px dashed #7a5530;border-radius:10px;padding:14px;margin:10px 0;line-height:1.8;font-size:17px}
+.stick{display:inline-block;background:#ffe7a8;color:#2a1a10;padding:10px 12px;margin:6px 8px 0 0;max-width:260px;transform:rotate(-1.5deg);font-size:14px;box-shadow:2px 3px 0 #0006}
+canvas{max-width:100%;border:3px solid var(--amber);border-radius:6px;margin-top:10px}
+.panel{color:#d9b27a;font-size:12px;padding:10px 4px 0;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="tv"><div class="screen" id="app"></div>
+<div class="panel"><span>Алло, ДругИИ? · эфир продолжается</span><span id="ver">канал 1</span></div></div>
+<script>
+const $=s=>document.querySelector(s);const app=$('#app');
+const S={mode:null,done:{time:0,check:0,trust:0,letter:0},checkScore:0,checkTotal:0,timeVotes:{better:0,lost:0,both:0},trust:{},letter:""};
+function go(f){app.innerHTML="";f();window.scrollTo(0,0)}
+const doneCount=()=>Object.values(S.done).filter(Boolean).length;
+
+function start(){app.innerHTML=`<div class="tag">ВЕЧЕРНИЙ ЭФИР · ДО И ПОСЛЕ ИИ</div>
+<h1>АЛЛО, ДРУГИИ?</h1>
+<p>Добро пожаловать в телепрограмму. Четыре передачи, смотреть можно в любом порядке. За каждую вы получите марку в «Паспорт собеседника ИИ».</p>
+<h2>Для начала: как вы чаще всего общаетесь с ИИ?</h2>
+<button class="opt" data-m="voice">🎙️ Голосом: колонка, помощник, умный дом</button>
+<button class="opt" data-m="text">⌨️ Текстом: чаты, нейросети, поиск</button>
+<button class="opt" data-m="none">🤔 Почти никак, я осторожен или не пользуюсь</button>`;
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;go(menu)})}
+
+function menu(){const T=[["time","1","Машина времени","Было и стало: как менялись привычные вещи."],
+["check","2","Служба проверки","Правда или фейк? Найдите ошибку."],
+["trust","3","Пульт доверия","Где вы доверяете ИИ, а где нет."],
+["letter","4","Письмо в будущее","Что вы хотите сказать ИИ и людям."]];
+app.innerHTML=`<div class="tag">ПРОГРАММА ПЕРЕДАЧ</div><h1>СЕГОДНЯ В ЭФИРЕ</h1>
+<div class="bar"><i style="width:${doneCount()*25}%"></i></div><div class="grid" id="g"></div>
+<button class="btn" id="pp">📔 ПАСПОРТ СОБЕСЕДНИКА (${doneCount()}/4)</button>`;
+T.forEach(t=>{const d=document.createElement('div');d.className='tile'+(S.done[t[0]]?' done':'');
+d.innerHTML=`<div class="n">ПЕРЕДАЧА ${t[1]}</div><h3>${t[2]}</h3><small>${t[3]}</small>`;
+d.onclick=()=>go({time:mTime,check:mCheck,trust:mTrust,letter:mLetter}[t[0]]);$('#g').appendChild(d)});
+$('#pp').onclick=()=>go(passport)}
+
+const PAIRS=[
+["✉️","Письмо","💬","Мессенджер","Выиграли скорость, рискуем потерять ожидание и бумажную память."],
+["📒","Телефонная книга","🔍","Поиск и помощник","Нужное находится мгновенно, но номера мы больше не помним."],
+["📺","Программа передач","🎯","Рекомендации","Выбор стал личным, но решает за нас алгоритм."],
+["🗺️","Бумажная карта","📍","Навигатор","Заблудиться труднее, но ориентироваться самим приходится реже."],
+["📚","Справочник, библиотека","🤖","Чат-бот","Ответ за секунды, но проверять его нужно самому."]];
+let ti=0;
+function mTime(){ti=0;timeStep()}
+function timeStep(){const p=PAIRS[ti];
+app.innerHTML=`<div class="tag">ПЕРЕДАЧА 1 · ${ti+1}/${PAIRS.length}</div><h1>МАШИНА ВРЕМЕНИ</h1>
+<div class="bar"><i style="width:${ti/PAIRS.length*100}%"></i></div>
+<div class="pair"><div class="card" id="c1"><div class="e">${p[0]}</div><div>${p[1]}</div></div>
+<div class="card" id="c2"><div class="e">${p[2]}</div><div>${p[3]}</div></div></div>
+<input type="range" min="0" max="100" value="0" id="sl"><div class="ends"><span>БЫЛО</span><span>СТАЛО</span></div>
+<h2>Что, по-вашему, изменилось?</h2><div id="ch">
+<button class="opt" data-v="better">Стало лучше</button><button class="opt" data-v="lost">Что-то важное потеряли</button><button class="opt" data-v="both">И то и другое</button></div><div id="fb"></div>`;
+const sl=$('#sl');const up=()=>{const v=sl.value/100;$('#c1').style.opacity=1-v*0.75;$('#c2').style.opacity=0.25+v*0.75};up();sl.oninput=up;
+document.querySelectorAll('#ch .opt').forEach(b=>b.onclick=()=>{S.timeVotes[b.dataset.v]++;
+document.querySelectorAll('#ch .opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+$('#fb').innerHTML=`<div class="note">${p[4]}</div><button class="btn" id="nx">${ti==PAIRS.length-1?'ИТОГ ▶':'ДАЛЬШЕ ▶'}</button>`;
+$('#nx').onclick=()=>{ti++;ti<PAIRS.length?timeStep():timeEnd()}})}
+function timeEnd(){S.done.time=1;const v=S.timeVotes;const m=Math.max(v.better,v.lost,v.both);
+const t=m==v.both?'Вы видите в переменах и пользу, и цену.':m==v.better?'Вы смотрите на перемены с оптимизмом.':'Вы замечаете, что при переменах многое теряется.';
+app.innerHTML=`<div class="tag">ПЕРЕДАЧА 1 ЗАВЕРШЕНА</div><h1>ВАША МАРКА ПОЛУЧЕНА</h1>
+<p>Стало лучше: ${v.better} · потеряли: ${v.lost} · и то и другое: ${v.both}</p><div class="note">${t} Правильного ответа нет: это ваш взгляд на «до» и «после».</div>
+<button class="btn" id="bk">В ПРОГРАММУ ▶</button>`;$('#bk').onclick=()=>go(menu)}
+
+const CH=[
+{t:"СМС: «Карта заблокирована, перейдите по ссылке и введите код из СМС». Это безопасное сообщение.",a:false,e:"Это типичная схема мошенников. Ссылки из таких сообщений открывать нельзя."},
+{t:"Банк не должен просить вас назвать код из СМС.",a:true,e:"Верно. Код из СМС никому называть нельзя, даже «сотруднику банка»."},
+{t:"Если ИИ ответил уверенно, ответ точно правильный.",a:false,e:"Уверенный тон не гарантирует правду. ИИ может уверенно ошибаться."},
+{t:"Если нейросеть назвала статью и автора, такая статья точно существует.",a:false,e:"ИИ может «придумать» правдоподобные ссылки и названия. Это называют галлюцинациями."},
+{t:"Сомневаетесь в звонке: можно положить трубку и перезвонить по официальному номеру.",a:true,e:"Верно. Это самый простой способ защититься от обмана."},
+{t:"Совет ИИ по здоровью полезно сверить с врачом или инструкцией.",a:true,e:"Верно. В вопросах здоровья ИИ может подсказать, но не заменить специалиста."},
+{find:true,s:["Москва — столица России.","Река Волга впадает в Балтийское море.","Байкал — самое глубокое озеро в мире."],w:1,e:"Ошибка во втором предложении: Волга впадает в Каспийское море. Такой ответ выглядит гладко, поэтому ошибку легко пропустить."}];
+let ci=0;
+function mCheck(){ci=0;S.checkScore=0;S.checkTotal=CH.length;checkStep()}
+function checkStep(){const q=CH[ci];
+app.innerHTML=`<div class="tag">ПЕРЕДАЧА 2 · ${ci+1}/${CH.length}</div><h1>СЛУЖБА ПРОВЕРКИ</h1><div class="bar"><i style="width:${ci/CH.length*100}%"></i></div><div id="q"></div><div id="fb"></div>`;
+if(q.find){$('#q').innerHTML=`<h2>Ответ чат-бота. Найдите предложение с ошибкой:</h2><div class="chatbox" id="cb">`+q.s.map((s,i)=>`<span class="sent" data-i="${i}">${s}</span>`).join(' ')+`</div>`;
+document.querySelectorAll('.sent').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;document.querySelectorAll('.sent').forEach(y=>y.onclick=null);
+if(i==q.w){S.checkScore++;x.classList.add('ok')}else{x.classList.add('bad');document.querySelector(`.sent[data-i="${q.w}"]`).classList.add('ok')}
+fin(i==q.w,q.e)})}
+else{$('#q').innerHTML=`<h2>${q.t}</h2><button class="opt" data-v="1">✔ Верно</button><button class="opt" data-v="0">✖ Неверно</button>`;
+document.querySelectorAll('#q .opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v=="1";const ok=v==q.a;
+document.querySelectorAll('#q .opt').forEach(x=>x.disabled=true);b.classList.add(ok?'ok':'bad');if(ok)S.checkScore++;fin(ok,q.e)})}}
+function fin(ok,e){$('#fb').innerHTML=`<div class="note"><b>${ok?'Верно!':'Не совсем.'}</b><br>${e}</div><button class="btn" id="nx">${ci==CH.length-1?'ИТОГ ▶':'ДАЛЬШЕ ▶'}</button>`;
+$('#nx').onclick=()=>{ci++;ci<CH.length?checkStep():checkEnd()}}
+function checkEnd(){S.done.check=1;const r=S.checkScore/S.checkTotal;
+const t=r>=.85?'Зоркий проверяющий':r>=.55?'Внимательный зритель':'Начинающий проверяющий';
+app.innerHTML=`<div class="tag">ПЕРЕДАЧА 2 ЗАВЕРШЕНА</div><h1>${S.checkScore} ИЗ ${S.checkTotal}</h1><h2>${t}</h2>
+<div class="note"><b>Памятка</b><br>1. Уверенный тон не доказательство.<br>2. Важное проверяйте по официальному источнику.<br>3. Странное сообщение: остановитесь и перезвоните сами.<br>4. Коды и данные карты не называйте никому.</div>
+<button class="btn" id="bk">В ПРОГРАММУ ▶</button>`;$('#bk').onclick=()=>go(menu)}
+
+const TP=[["home","Быт и дом"],["health","Здоровье"],["money","Деньги и документы"],["work","Работа"],["news","Новости"]];
+function mTrust(){app.innerHTML=`<div class="tag">ПЕРЕДАЧА 3</div><h1>ПУЛЬТ ДОВЕРИЯ</h1>
+<p>Передвиньте ручки: насколько вы доверяете ИИ в каждой области?</p><div id="rw"></div><button class="btn" id="ok">ГОТОВО ▶</button>`;
+TP.forEach(t=>{const v=S.trust[t[0]]??50;$('#rw').insertAdjacentHTML('beforeend',`<div class="lab"><span>${t[1]}</span><b id="v_${t[0]}">${v}</b></div>
+<input type="range" min="0" max="100" value="${v}" id="r_${t[0]}"><div class="ends"><span>не доверяю</span><span>доверяю полностью</span></div>`);
+$('#r_'+t[0]).oninput=e=>{$('#v_'+t[0]).textContent=e.target.value}});
+$('#ok').onclick=()=>{TP.forEach(t=>S.trust[t[0]]=+$('#r_'+t[0]).value);S.done.trust=1;go(trustEnd)}}
+const lvl=v=>v<35?"осторожно":v<65?"с проверкой":"доверяю";
+const avg=()=>{const a=Object.values(S.trust);return a.length?a.reduce((x,y)=>x+y,0)/a.length:50};
+const tl=()=>avg()<40?"осторожный":avg()<65?"взвешенный":"доверчивый";
+function trustEnd(){app.innerHTML=`<div class="tag">ПЕРЕДАЧА 3 ЗАВЕРШЕНА</div><h1>ВАШ ПРОФИЛЬ ДОВЕРИЯ</h1>
+<div class="note">${TP.map(t=>`${t[1]}: <b>${lvl(S.trust[t[0]])}</b> (${S.trust[t[0]]})`).join('<br>')}</div>
+<p>В целом вы — <b>${tl()}</b> собеседник ИИ. Вопрос не в том, доверять или нет, а в том, где и насколько осознанно.</p>
+<button class="btn" id="bk">В ПРОГРАММУ ▶</button>`;$('#bk').onclick=()=>go(menu)}
+
+const PR=["Чему я бы научил ИИ?","Что я бы никогда не доверил ИИ?","Что я хочу сохранить человеческим?"];
+function mLetter(){app.innerHTML=`<div class="tag">ПЕРЕДАЧА 4</div><h1>ПИСЬМО В БУДУЩЕЕ</h1>
+<p>Напишите одну-две фразы. Они попадут в ваш паспорт.</p>
+<select id="pr" class="opt">${PR.map(p=>`<option>${p}</option>`).join('')}</select>
+<textarea id="tx" maxlength="160" placeholder="Ваш ответ (до 160 знаков)">${S.letter}</textarea>
+<button class="btn" id="sv">ОТПРАВИТЬ В ЭФИР ▶</button><div id="wall"></div>`;
+let old=[];try{old=JSON.parse(localStorage.getItem('dii_letters')||'[]')}catch(e){}
+if(old.length)$('#wall').innerHTML='<h2>Ваши письма на этом устройстве</h2>'+old.slice(-6).map(x=>`<div class="stick"><b>${x.p}</b><br>${x.t}</div>`).join('');
+$('#sv').onclick=()=>{const t=$('#tx').value.trim();if(!t){$('#tx').focus();return}
+S.letter=t;S.letterQ=$('#pr').value;S.done.letter=1;old.push({p:S.letterQ,t});try{localStorage.setItem('dii_letters',JSON.stringify(old))}catch(e){}
+app.innerHTML=`<div class="tag">ПЕРЕДАЧА 4 ЗАВЕРШЕНА</div><h1>ПИСЬМО ПРИНЯТО</h1><div class="stick"><b>${S.letterQ}</b><br>${t}</div><br><button class="btn" id="bk">В ПРОГРАММУ ▶</button>`;$('#bk').onclick=()=>go(menu)}}
+
+function wrap(c,text,x,y,w,lh){const ws=text.split(' ');let l='';for(const w1 of ws){const t=l?l+' '+w1:w1;if(c.measureText(t).width>w&&l){c.fillText(l,x,y);l=w1;y+=lh}else l=t}c.fillText(l,x,y);return y}
+function passport(){const ml={voice:"Говорящий",text:"Пишущий",none:"Осторожный наблюдатель"}[S.mode]||"Собеседник";
+app.innerHTML=`<div class="tag">ПАСПОРТ СОБЕСЕДНИКА ИИ</div><h1>ВАШ ПАСПОРТ</h1><canvas id="cv" width="720" height="900"></canvas><br>
+<button class="btn" id="dl">⬇ СКАЧАТЬ КАРТИНКУ</button><button class="btn alt" id="bk">В ПРОГРАММУ</button>`;
+const c=$('#cv').getContext('2d');c.fillStyle='#1b130d';c.fillRect(0,0,720,900);
+c.strokeStyle='#ffcf6b';c.lineWidth=6;c.strokeRect(20,20,680,860);c.lineWidth=2;c.strokeRect(34,34,652,832);
+c.fillStyle='#ffcf6b';c.textAlign='center';c.font='bold 44px Courier New';c.fillText('ПАСПОРТ',360,110);
+c.font='bold 28px Courier New';c.fillText('СОБЕСЕДНИКА ИИ',360,150);c.font='16px Courier New';c.fillText('«Алло, ДругИИ?» · до и после ИИ',360,182);
+c.textAlign='left';c.font='bold 26px Courier New';c.fillText('ТИП:',70,250);c.fillStyle='#9dffb0';
+c.fillText(ml+(S.done.trust?' · '+tl():''),160,250);
+const st=[["time","Машина времени"],["check","Служба проверки"],["trust","Пульт доверия"],["letter","Письмо в будущее"]];
+st.forEach((s,i)=>{const x=70+(i%2)*320,y=300+Math.floor(i/2)*150;c.strokeStyle=S.done[s[0]]?'#9dffb0':'#7a5530';c.lineWidth=4;
+c.beginPath();c.arc(x+50,y+50,44,0,7);c.stroke();c.fillStyle=S.done[s[0]]?'#9dffb0':'#7a5530';c.font='bold 40px Courier New';c.textAlign='center';
+c.fillText(S.done[s[0]]?'✓':'·',x+50,y+64);c.font='15px Courier New';c.textAlign='left';c.fillText(s[1],x+102,y+55)});
+c.fillStyle='#ffcf6b';c.font='18px Courier New';
+let y=640;if(S.done.check){c.fillText('Проверка: '+S.checkScore+' из '+S.checkTotal,70,y);y+=34}
+if(S.done.time){c.fillText('Было и стало: лучше '+S.timeVotes.better+', потеряли '+S.timeVotes.lost+', оба '+S.timeVotes.both,70,y);y+=34}
+if(S.done.letter){c.fillStyle='#ffe7a8';c.fillText('«'+S.letterQ+'»',70,y+10);c.font='italic 18px Courier New';wrap(c,S.letter,70,y+40,580,26)}
+c.fillStyle='#d9b27a';c.font='14px Courier New';c.textAlign='center';c.fillText('Осознанность и умение сомневаться',360,850);
+$('#dl').onclick=()=>{const a=document.createElement('a');a.download='passport_dii.png';a.href=$('#cv').toDataURL('image/png');a.click()};
+$('#bk').onclick=()=>go(menu)}
+start();
+</script></body></html>
